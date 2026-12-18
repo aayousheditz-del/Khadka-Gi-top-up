@@ -204,7 +204,7 @@
 
     let selectedPack = PACKS[0];
 
-    function render() {
+    function render() {packsGrid.innerHTML = ...}
       const showAdmin = document.getElementById("adminPanel").classList.contains("open");
       document.getElementById("markupLabel").textContent = `थप नाफा: +Rs.${markup}`;
       const grid = document.getElementById("packsGrid");
@@ -226,7 +226,7 @@
       renderOrders();
     }
 
-    function renderOrders() {
+    function renderOrders() {packsGrid.innerHTML = ...}
       const box = document.getElementById("ordersList");
       if (!orders.length) {
         box.innerHTML = `<p class="note">अहिलेसम्म कुनै अर्डर रेकर्ड छैन।</p>`;
