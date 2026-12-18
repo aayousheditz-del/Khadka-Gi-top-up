@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>खड्काजी टपअप नेपाल | KhadkaJi Topup Nepal</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --card-2: #1b2030;
+      --accent: #ef4444;
+      --accent-2: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #283044;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 110px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img {
+      width: 42px; height: 42px; border-radius: 10px;
+      object-fit: cover; border: 1px solid var(--accent); background: var(--card-2);
+    }
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .btn {
+      border: 0; border-radius: 10px; padding: 9px 12px;
+      font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+    .btn-ok { background: var(--ok); color: #052e16; }
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .admin-panel {
+      display: none; background: var(--card); border: 1px solid var(--accent-2);
+      border-radius: 14px; padding: 14px; margin-bottom: 16px;
+    }
+    .admin-panel.open { display: block; }
+    .admin-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+    .tab {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 999px; cursor: pointer; font-weight: 700; white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 680px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .pack {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; cursor: pointer; transition: 0.15s;
+    }
+    .pack.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--card-2); }
+    .pack-name { font-weight: 700; font-size: 14px; }
+    .pack-price { color: var(--accent-2); font-weight: 800; font-size: 17px; margin-top: 6px; }
+    .pack-base { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .checkout, .orders-box {
+      margin-top: 18px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    .field { margin-top: 10px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .order-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center;
+    }
+    .sticky-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(11, 13, 18, 0.96); border-top: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 30;
+    }
+    .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img id="logoImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='12' fill='%23ef4444'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='26' font-family='sans-serif' font-weight='bold'%3EKJ%3C/text%3E%3C/svg%3E" alt="Logo" />
+      <div>
+        <div class="brand-title">खड्काजी टपअप नेपाल</div>
+        <div class="brand-sub">KhadkaJi Topup Nepal • Fast UID Top-Up</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost" onclick="toggleAdmin()">एडमिन मोड</button>
+  </header>
+
+  <main class="container">
+    <section id="adminPanel" class="admin-panel">
+      <strong>एडमिन सेटिङ (नाफा, लोगो र अर्डर कन्फर्मेसन)</strong>
+      <div class="admin-row">
+        <button class="btn btn-ghost" onclick="changeMarkup(-5)">- Rs.5</button>
+        <span id="markupLabel">थप नाफा: +Rs.15</span>
+        <button class="btn btn-ghost" onclick="changeMarkup(5)">+ Rs.5</button>
+        <input type="file" accept="image/*" onchange="uploadLogo(event)" style="max-width: 240px;" />
+      </div>
+      <div id="ordersList"></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-cat="diamonds" onclick="setCat('diamonds', this)">Diamonds</button>
+      <button class="tab" data-cat="membership" onclick="setCat('membership', this)">Membership</button>
+      <button class="tab" data-cat="levelup" onclick="setCat('levelup', this)">Level Up Pass</button>
+    </div>
+
+    <div id="packsGrid" class="grid"></div>
+
+    <section class="checkout">
+      <strong>अर्डर विवरण (Order Details)</strong>
+      <div class="field">
+        <label>Player UID *</label>
+        <input id="uid" type="text" inputmode="numeric" placeholder="जस्तै: 1234567890" />
+      </div>
+      <div class="field">
+        <label>Player Username</label>
+        <input id="username" type="text" placeholder="गेम भित्रको नाम" />
+      </div>
+      <div class="field">
+        <label>Customer Email (कन्फर्मेसन इमेलको लागि) *</label>
+        <input id="email" type="email" placeholder="customer@example.com" />
+      </div>
+      <div class="field">
+        <label>भुक्तानी माध्यम (Payment)</label>
+        <select id="payment">
+          <option>eSewa</option>
+          <option>Khalti</option>
+          <option>IME Pay</option>
+          <option>Fonepay QR</option>
+        </select>
+      </div>
+      <div class="admin-row">
+        <button class="btn btn-primary" onclick="orderWhatsApp()">WhatsApp मा अर्डर पठाउनुहोस्</button>
+        <button class="btn btn-ghost" onclick="copyOrder()">अर्डर कपी गर्नुहोस्</button>
+      </div>
+      <p class="note">नोट: <code>EMAIL_WEBHOOK_URL</code> मा Apps Script वा EmailJS को URL राखेपछि एडमिनबाट Success गर्दा इमेल जान्छ।</p>
+    </section>
+  </main>
+
+  <div class="sticky-bar">
+    <div>
+      <div id="selectedName" style="font-size:13px; color:var(--muted);">25 Diamonds</div>
+      <div id="selectedPrice" style="font-weight:800; font-size:17px; color:var(--accent-2);">Rs.45</div>
+    </div>
+    <button class="btn btn-primary" onclick="orderWhatsApp()">BUY NOW →</button>
+  </div>
+
+  <script>
+    const SELLER_WHATSAPP = "9779800000000";
+    const EMAIL_WEBHOOK_URL = ""; // यहाँ Google Apps Script Web App वा EmailJS endpoint राख्नुहोस्
+
+    let currentCat = "diamonds";
+    let markup = Number(localStorage.getItem("kj_markup") || 15);
+    let orders = JSON.parse(localStorage.getItem("kj_orders") || "[]");
+
+    const PACKS = [
+      { id: "d25", cat: "diamonds", name: "25 Diamonds", base: 30 },
+      { id: "d115", cat: "diamonds", name: "115 Diamonds", base: 110 },
+      { id: "d240", cat: "diamonds", name: "240 Diamonds", base: 215 },
+      { id: "d355", cat: "diamonds", name: "355 Diamonds", base: 320 },
+      { id: "d480", cat: "diamonds", name: "480 Diamonds", base: 425 },
+      { id: "d610", cat: "diamonds", name: "610 Diamonds", base: 530 },
+      { id: "d725", cat: "diamonds", name: "725 Diamonds", base: 630 },
+      { id: "d850", cat: "diamonds", name: "850 Diamonds", base: 730 },
+      { id: "d965", cat: "diamonds", name: "965 Diamonds", base: 845 },
+      { id: "d1090", cat: "diamonds", name: "1090 Diamonds", base: 955 },
+      { id: "d1240", cat: "diamonds", name: "1240 Diamonds", base: 1055 },
+      { id: "d1480", cat: "diamonds", name: "1480 Diamonds", base: 1270 },
+      { id: "d1595", cat: "diamonds", name: "1595 Diamonds", base: 1395 },
+      { id: "d1720", cat: "diamonds", name: "1720 Diamonds", base: 1495 },
+      { id: "d1965", cat: "diamonds", name: "1965 Diamonds", base: 1725 },
+      { id: "d2090", cat: "diamonds", name: "2090 Diamonds", base: 1835 },
+      { id: "d2530", cat: "diamonds", name: "2530 Diamonds", base: 2080 },
+      { id: "d5060", cat: "diamonds", name: "5060 Diamonds", base: 4155 },
+      { id: "d10120", cat: "diamonds", name: "10120 Diamonds", base: 8305 },
+      { id: "wl", cat: "membership", name: "Weekly Lite", base: 85 },
+      { id: "wk", cat: "membership", name: "Weekly Membership", base: 215 },
+      { id: "mo", cat: "membership", name: "Monthly Membership", base: 1045 },
+      { id: "mw", cat: "membership", name: "Monthly + Weekly", base: 1260 },
+      { id: "lvl", cat: "levelup", name: "Full Package Level Up Pass", base: 680 }
+    ];
+
+    let selectedPack = PACKS[0];
+
+    function render() {
+      const showAdmin = document.getElementById("adminPanel").classList.contains("open");
+      document.getElementById("markupLabel").textContent = `थप नाफा: +Rs.${markup}`;
+      const grid = document.getElementById("packsGrid");
+      const list = PACKS.filter(p => p.cat === currentCat);
+      grid.innerHTML = list.map(p => {
+        const price = p.base + markup;
+        const active = selectedPack.id === p.id ? "selected" : "";
+        return `
+          <div class="pack ${active}" onclick="selectPack('${p.id}')">
+            <div class="pack-name">${p.name}</div>
+            <div class="pack-price">Rs.${price}</div>
+            ${showAdmin ? `<div class="pack-base">Base: Rs.${p.base} \vert{} Profit: +Rs.${markup}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("selectedName").textContent = selectedPack.name;
+      document.getElementById("selectedPrice").textContent = `Rs.${selectedPack.base + markup}`;
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const box = document.getElementById("ordersList");
+      if (!orders.length) {
+        box.innerHTML = `<p class="note">अहिलेसम्म कुनै अर्डर रेकर्ड छैन।</p>`;
+        return;
+      }
+      box.innerHTML = orders.map((o, i) => `
+        <div class="order-item">
+          <div>
+            <strong>${o.pack}</strong> (Rs.${o.price}) • UID: ${o.uid}<br/>
+            <span class="note">${o.email} • Status: <b>${o.status}</b></span>
+          </div>
+          <button class="btn btn-ok" onclick="markSuccessAndEmail(${i})">Success & Send Email</button>
+        </div>
+      `).join("");
+    }
+
+    function setCat(cat, el) {
+      currentCat = cat;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      render();
+    }
+
+    function selectPack(id) {
+      selectedPack = PACKS.find(p => p.id === id) || PACKS[0];
+      render();
+    }
+
+    function toggleAdmin() {
+      document.getElementById("adminPanel").classList.toggle("open");
+      render();
+    }
+
+    function changeMarkup(delta) {
+      markup = Math.max(0, markup + delta);
+      localStorage.setItem("kj_markup", String(markup));
+      render();
+    }
+
+    function uploadLogo(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem("kj_logo", reader.result);
+        document.getElementById("logoImg").src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildOrderData() {
+      const uid = document.getElementById("uid").value.trim();
+      const username = document.getElementById("username").value.trim() || "N/A";
+      const email = document.getElementById("email").value.trim();
+      const payment = document.getElementById("payment").value;
+      if (!uid || !email) {
+        alert("कृपया Player UID र Customer Email दुवै भर्नुहोस्।");
+        return null;
+      }
+      return {
+        pack: selectedPack.name,
+        price: selectedPack.base + markup,
+        uid, username, email, payment,
+        status: "Pending",
+        time: new Date().toISOString()
+      };
+    }
+
+    function saveOrder(order) {
+      orders.unshift(order);
+      localStorage.setItem("kj_orders", JSON.stringify(orders));
+    }
+
+    function orderWhatsApp() {
+      const order = buildOrderData();
+      if (!order) return;
+      saveOrder(order);
+      const msg = `खड्काजी टपअप नेपाल - अर्डर\nPackage: ${order.pack}\nPrice: Rs.${order.price}\nUID: ${order.uid}\nUsername: ${order.username}\nEmail: ${order.email}\nPayment: ${order.payment}`;
+      window.open(`https://wa.me/${SELLER_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+      renderOrders();
+    }
+
+    function copyOrder() {
+      const order = buildOrderData();
+      if (!order) return;
+      saveOrder(order);
+      const msg = `Package: ${order.pack} | Rs.${order.price} | UID: ${order.uid} | Email: ${order.email}`;
+      navigator.clipboard?.writeText(msg);
+      alert("अर्डर सेभ र कपी भयो!");
+      renderOrders();
+    }
+
+    async function markSuccessAndEmail(index) {
+      const o = orders[index];
+      if (!o) return;
+      o.status = "Success";
+      localStorage.setItem("kj_orders", JSON.stringify(orders));
+
+      const subject = "खड्काजी टपअप नेपाल — टपअप सफल भयो";
+      const body = `तपाईंको टपअप सक्सेस भयो (${o.pack}, UID: ${o.uid}) अनि आशा गर्दछौं अर्को चोटी पनि हामीलाई छनोट गर्नुहुन्छ।`;
+
+      if (EMAIL_WEBHOOK_URL) {
+        try {
+          await fetch(EMAIL_WEBHOOK_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ to: o.email, subject, body, order: o })
+          });
+          alert(`${o.email} मा इमेल पठाइयो!`);
+        } catch {
+          alert("Webhook मा जोड्न सकिएन; mailto खोलिँदैछ।");
+          window.location.href = `mailto:${encodeURIComponent(o.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+      } else {
+        window.location.href = 
